@@ -1,30 +1,88 @@
-class Petal {
-	color colour; 
+// TODO(Me): Add the msds algorithm here
+// 
+class Stem {
 	PVector position;
 
+	Stem(PVector position) {
+		this.position = position;
+	}
+
 	void draw() {
-		//bezier()		
+		strokeWeight(5);
+		stroke(color(100, 255, 50));
+		line(position.x, height, position.x, position.y + (height-position.y) / 2);
+		stroke(color(250, 50, 50));
+		line(position.x, position.y + (height-position.y) / 2, position.x, position.y);
+		strokeWeight(1);
 	}
 }
 
-class Stem {
+class Petal {
+	color colour; 
+	PVector size;
+	float angle;
 	
+	Petal(color colour, PVector size, float angle) {
+		this.colour = colour;
+		this.size = size;
+		this.angle = angle;
+	}
+
+	void draw() {
+		fill(colour);
+		noStroke();
+		pushMatrix();
+		rotate(radians(angle));
+		bezier(
+			0, 0,
+			- size.x / 2, -size.y / 4,
+			- size.x / 2, -size.y / 1.5,
+			0, -size.y
+		);
+		bezier(
+			0, 0,
+			size.x / 2, -size.y / 4,
+			size.x / 2, -size.y / 1.5,
+			0, -size.y
+		);
+		popMatrix();
+	}
 }
 
 class Flower {
-	ArrayList<Petal> petals;
-	int petalCount;
+	ArrayList<Petal> petals = new ArrayList<Petal>();
+	Stem stem;
+	int petalCount = 10;
+	color colour;
 
 	PVector position;
-	Flower() {
+	Flower(PVector position, color colour) {
+		this.colour = colour;
+		this.position = position;
+		stem = new Stem(position);
+
+		float startAngle = -45;
+		float stepAngle = 12;
 		for(int i=0; i<petalCount; i+=1) {
-			petals.add(new Petal());
+				float n = noise(i * 0.2);
+				float r = red(colour) + map(n, 0, 1, -30, 30);
+				float g = green(colour) + map(n, 0, 1, -30, 30);
+				float b = blue(colour) + map(n, 0, 1, -30, 30);
+				petals.add(new Petal(color(r, g, b), new PVector(30, 70), startAngle + i * stepAngle));
 		}
 	}
 
 	void draw() {
+		stem.draw();
+		pushMatrix();
+		translate(position.x, position.y);
 		for(Petal petal : petals) {
 			petal.draw();
 		}
+		popMatrix();
+	}
+
+	void update() {
+		draw();
 	}
 }

@@ -41,9 +41,12 @@ class BezierCurve {
 }
 
 class Butterfly {
-	ArrayList<Particle> particles;
+	ArrayList<Particle> particles = new ArrayList<Particle>();
 	PVector position;
 	PVector velocity;
+	PVector acceleration;
+
+	int noOfParticles = 0;
 	int hitboxSize = 30;
 	
 	BezierCurve[] bezierCurves = new BezierCurve[4];
@@ -57,12 +60,7 @@ class Butterfly {
 		bezierCurves[3] = new BezierCurve(new PVector(position.x + hitboxSize / 2, position.y + hitboxSize / 2), new PVector(position.x + hitboxSize, position.y + hitboxSize / 4), new PVector(position.x + hitboxSize, position.y + hitboxSize), new PVector(position.x + hitboxSize / 2, position.y + hitboxSize));
 	}
 	
-	// TODO(Me): fix the rotation, it rotates the whole world right now
-	// For some reason the rotation here does not work
-	// 
 	void draw() {
-		// pushMatrix();
-		// rotate(radians(45));
 		if(isDebugMode) {
 			noFill();
 			stroke(color(255, 0, 0));
@@ -76,22 +74,62 @@ class Butterfly {
 		strokeWeight(2);
 		ellipse(position.x + hitboxSize / 2, position.y + hitboxSize / 2, hitboxSize/4, hitboxSize);
 		strokeWeight(1);
-		// popMatrix();
+		
+		for(Particle particle : particles) {
+			particle.draw();
+		}
 	}
 
-	// Use the move method here
 	void update() {
 		draw();
 		for(BezierCurve curve : bezierCurves) {
 			curve.update();
 		}
 		move();
+		if(noOfParticles != 0) {
+			this.destroyParticles();
+		}
 	}
-
+	
 	void move() {
 		this.position.add(velocity);
 		for(BezierCurve curve : bezierCurves) {
 			curve.move(velocity);
 		}
 	}
+
+	// Particles from the butterflies
+	void isPressed() {
+		boolean isMouseInside = mouseX >= this.position.x
+		&& mouseX <= this.position.x + this.hitboxSize
+		&& mouseY >= this.position.y
+		&& mouseY <= this.position.y + hitboxSize;
+
+		if(isMouseInside) {
+			if(this.noOfParticles == 0) {
+				this.createParticles();				
+			}
+		}
+	}
+
+  void createParticles() {
+    noOfParticles = int(random(50, 100));
+    for(int i = 0; i < noOfParticles; i += 1) {
+      float posY = randomGaussian()*30;
+      float posX = randomGaussian()*20;
+
+      PVector randPos = new PVector(this.position.x+posX, this.position.y + posY);
+
+      particles.add(new Particle(randPos));
+    }
+  }
+
+  void destroyParticles() {
+    for(int i=0; i<noOfParticles; i+=1) {
+      if(particles.get(i).lifespan <= 0) {
+        particles.remove(i);
+        noOfParticles -= 1;
+      }
+    }
+  }
 }
