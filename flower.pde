@@ -1,5 +1,3 @@
-// TODO(Me): Add the msds algorithm here
-// 
 class Petal {
 	color colour; 
 	PVector size;
