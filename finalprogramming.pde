@@ -1,10 +1,10 @@
-boolean isDebugMode = true;
+boolean isDebugMode = false;
 
 ArrayList<Butterfly> butterflies;
 ArrayList<Flower> flowers;
 
 int flowerCount = 20;
-int butterflyCount = 10;
+int butterflyCount = 30;
 Mountain mountain;
 
 void setup() {
@@ -15,7 +15,7 @@ void setup() {
 	mountain = new Mountain();
 
 	for(int i=0; i<butterflyCount; i+=1) {
-		butterflies.add(new Butterfly(new PVector(250, 250), new PVector(random(-0.3, 0.3), random(-0.2, 0.2))));
+		butterflies.add(new Butterfly(new PVector(width/2, height/2)));
 	}
 
 	float flowerDistance = 70;
@@ -43,7 +43,7 @@ void draw() {
 	mountain.draw();
 
 	for(Butterfly butterfly : butterflies) {
-		butterfly.update();
+		butterfly.update(butterflies);
 	}
 
 	for(Flower flower : flowers) {
@@ -55,4 +55,17 @@ void mousePressed() {
 	for(Butterfly butterfly : butterflies) {
 		butterfly.isPressed();
 	}
+
+	if (mouseButton == RIGHT) {
+		if(mouseY < width / 2) {
+			butterflies.add(new Butterfly(new PVector(mouseX, mouseY)));
+		}
+	}
+
+	if(mouseY > width / 2) {
+		for(Flower flower : flowers) {
+			flower.stem.force = 1.0;
+		}
+	}
+	
 }

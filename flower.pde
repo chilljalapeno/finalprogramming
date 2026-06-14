@@ -1,22 +1,5 @@
 // TODO(Me): Add the msds algorithm here
 // 
-class Stem {
-	PVector position;
-
-	Stem(PVector position) {
-		this.position = position;
-	}
-
-	void draw() {
-		strokeWeight(5);
-		stroke(color(100, 255, 50));
-		line(position.x, height, position.x, position.y + (height-position.y) / 2);
-		stroke(color(250, 50, 50));
-		line(position.x, position.y + (height-position.y) / 2, position.x, position.y);
-		strokeWeight(1);
-	}
-}
-
 class Petal {
 	color colour; 
 	PVector size;
@@ -49,6 +32,50 @@ class Petal {
 	}
 }
 
+class Stem {
+  float rotation;
+  float mass;
+  float force;
+  float angularAcceleration;
+  float angularVelocity;
+  float angle;
+  float damping;
+  float springConstant;
+  PVector position;
+
+  Stem(PVector position) {
+		this.springConstant = 0.2;
+		this.damping = 0.5;
+		this.mass = 2.5;
+
+    this.position = position;
+    rotation = 0.0;
+    force = 0;
+    angularVelocity = 0;
+    angularAcceleration = 0;
+    angle = 0;
+  }
+
+  void update() {
+  	angularVelocity += -force / mass;
+    float velocity = angularVelocity;
+    angle += velocity;
+    force = angle * springConstant + (velocity) * damping;
+  }
+
+  void draw() {
+		strokeWeight(5);
+		stroke(color(100, 255, 50));
+    pushMatrix();
+    translate(position.x, position.y);
+    rotate(angle);
+		line(0, position.y, 0, 0);
+    translate(0, -height + position.y);
+    popMatrix();
+		strokeWeight(1);
+  }
+}
+
 class Flower {
 	ArrayList<Petal> petals = new ArrayList<Petal>();
 	Stem stem;
@@ -63,6 +90,7 @@ class Flower {
 
 		float startAngle = -45;
 		float stepAngle = 12;
+
 		for(int i=0; i<petalCount; i+=1) {
 				float n = noise(i * 0.2);
 				float r = red(colour) + map(n, 0, 1, -30, 30);
@@ -76,6 +104,7 @@ class Flower {
 		stem.draw();
 		pushMatrix();
 		translate(position.x, position.y);
+		rotate(stem.angle);
 		for(Petal petal : petals) {
 			petal.draw();
 		}
@@ -84,5 +113,6 @@ class Flower {
 
 	void update() {
 		draw();
+		stem.update();
 	}
 }
